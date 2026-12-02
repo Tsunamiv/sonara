@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sonara — Podcasts y Comunidad</title>
+  <style>
+    :root {
+      --bg: #090c10;
+      --surface: #121720;
+      --surface-elevated: #18202c;
+      --surface-hover: #1e2736;
+      --border: #263142;
+      --border-strong: #37465e;
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --muted: #8b9bb4;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-ink: #0f1115;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --danger: #ef4444;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(245, 158, 11, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.06), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 122px;
+      min-height: 100vh;
+    }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 0.84rem; }
+    .full-w { width: 100%; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(9, 12, 16, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #ea580c);
+      color: var(--accent-ink);
+      font-weight: 900;
+      font-size: 1.1rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.22);
+    }
+
+    .brand-title {
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .pill-free {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .search-wrap {
+      flex: 1 1 250px;
+      max-width: 390px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 10px 5px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .user-chip:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-elevated);
+    }
+
+    .mini-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #0f1115;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active { transform: scale(0.99); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .btn-following {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: rgba(34, 197, 94, 0.42);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    .hero {
+      background: linear-gradient(125deg, rgba(24, 32, 44, 0.96), rgba(18, 23, 32, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero h1 {
+      font-size: 1.42rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      min-width: 132px;
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+
+    .stat-card span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 350px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Filters & Feed */
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .episodes {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .episode-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+
+    .episode-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-elevated);
+    }
+
+    .episode-card.playing {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+
+    @media (max-width: 580px) {
+      .episode-card { flex-direction: column; }
+    }
+
+    .ep-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #0f1115;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ep-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ep-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .cat-tag {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .ep-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .ep-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .ep-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .panel h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .profile-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .comments {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 250px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+      padding-right: 2px;
+    }
+
+    .comment {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.87rem;
+    }
+
+    .comment-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+      font-size: 0.78rem;
+    }
+
+    .comment-head strong { color: var(--accent); }
+
+    .comment-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .roadmap {
+      margin: 10px 0 0 18px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Fixed Player */
+    .player {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(13, 18, 26, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-strong);
+      padding: 12px 22px;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr) 82px;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .player {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 10px 14px;
+      }
+    }
+
+    .player-track strong {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.94rem;
+    }
+
+    .player-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .player-ctrls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .seek-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .seek-row input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+      padding: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .player-right {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 490px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .field {
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .field span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div>
+        <div class="brand-title">Sonara</div>
+        <div class="brand-sub">Tsunami Studio</div>
+      </div>
+      <span class="pill-free">100% Gratis</span>
+    </div>
+
+    <div class="search-wrap">
+      <input type="search" id="searchInput" placeholder="Buscar episodios, categorías o creadores..." />
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="user-chip" id="openAuthBtn" title="Gestionar cuenta o cambiar usuario">
+        <span class="mini-avatar" id="headerAvatar">SO</span>
+        <span id="headerUserLabel">Crear usuario</span>
+      </button>
+      <button type="button" class="btn btn-secondary" id="plansBtn">Planes (Pronto)</button>
+      <button type="button" class="btn btn-primary" id="openUploadBtn">+ Subir podcast</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Tu espacio de podcasts y comunidad mensual</h1>
+        <p class="muted small">Crea tu usuario, escucha episodios gratis, publica tu audio y conecta con oyentes.</p>
+      </div>
+      <div class="stats">
+        <div class="stat-card">
+          <strong id="statListeners">0</strong>
+          <span>Oyentes mensuales</span>
+        </div>
+        <div class="stat-card">
+          <strong id="statEpisodes">0</strong>
+          <span>Episodios</span>
+        </div>
+        <div class="stat-card">
+          <strong id="statFollowers">0</strong>
+          <span>Seguidores</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <section>
+        <div class="filters" id="categoryFilters">
+          <button type="button" class="chip active" data-cat="Todos">Todos</button>
+          <button type="button" class="chip" data-cat="Gaming">Gaming</button>
+          <button type="button" class="chip" data-cat="Charlas">Charlas</button>
+          <button type="button" class="chip" data-cat="Tecnología">Tecnología</button>
+          <button type="button" class="chip" data-cat="Cultura">Cultura</button>
+        </div>
+
+        <div id="episodesList" class="episodes"></div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="panel">
+          <div class="panel-top">
+            <h2>Tu cuenta</h2>
+            <span class="pill-free" id="userPlanBadge">Gratuito</span>
+          </div>
+          <div class="profile-card" id="sidebarProfileBox"></div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-secondary full-w" id="editProfileBtn">Crear / Cambiar usuario</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-top">
+            <h2>Comunidad del episodio</h2>
+            <span id="activeCreatorTag" class="muted small"></span>
+          </div>
+
+          <div id="commentsList" class="comments"></div>
+
+          <form id="commentForm" class="comment-form">
+            <input type="text" id="commentAuthor" placeholder="Tu nombre o @usuario" required />
+            <textarea id="commentText" rows="2" placeholder="Escribe un comentario para la comunidad..." required></textarea>
+            <button type="submit" class="btn btn-primary full-w">Publicar comentario</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Próximos beneficios</h2>
+          <p class="muted small">
+            Hoy todo es gratuito. Más adelante activaremos planes opcionales con beneficios:
+          </p>
+          <ul class="roadmap">
+            <li>Episodios anticipados o bonus para miembros</li>
+            <li>Insignia de oyente mensual en la comunidad</li>
+            <li>Herramientas extra para creadores</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="player">
+    <div class="player-track">
+      <strong id="playerTitle">Ningún episodio reproduciéndose</strong>
+      <span id="playerMeta" class="muted small">Elige un episodio para escuchar</span>
+    </div>
+
+    <div class="player-center">
+      <div class="player-ctrls">
+        <button type="button" class="btn btn-secondary" id="backBtn">-15s</button>
+        <button type="button" class="btn btn-primary" id="playBtn">Reproducir</button>
+        <button type="button" class="btn btn-secondary" id="fwdBtn">+15s</button>
+      </div>
+      <div class="seek-row">
+        <span id="curTime" class="small muted">0:00</span>
+        <input type="range" id="seekInput" min="0" max="100" value="0" step="0.1" />
+        <span id="totTime" class="small muted">0:00</span>
+      </div>
+    </div>
+
+    <div class="player-right">
+      <button type="button" class="btn btn-secondary" id="speedBtn">1x</button>
+    </div>
+
+    <audio id="audioPlayer" preload="metadata"></audio>
+  </footer>
+
+  <!-- Modal Usuario (Crear / Cambiar) -->
+  <div class="modal-bg" id="authModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="panel-top">
+        <h2>Cuenta de Sonara</h2>
+        <button type="button" class="btn btn-secondary" id="closeAuthModal">Cerrar</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabCreateUser">Crear usuario</button>
+        <button type="button" class="tab-btn" id="tabSwitchUser">Cambiar cuenta</button>
+      </div>
+
+      <form id="createUserForm">
+        <label class="field">
+          <span>Nombre visible</span>
+          <input type="text" id="regName" placeholder="Ej. Fabián" required />
+        </label>
+
+        <label class="field">
+          <span>Nombre de usuario (@handle)</span>
+          <input type="text" id="regHandle" placeholder="Ej. tsunamiv" required />
+        </label>
+
+        <label class="field">
+          <span>Perfil principal</span>
+          <select id="regRole">
+            <option value="Creador y Oyente">Creador y Oyente</option>
+            <option value="Oyente">Oyente</option>
+            <option value="Creador de Podcasts">Creador de Podcasts</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Color de avatar</span>
+          <select id="regColor">
+            <option value="#f59e0b">Ámbar Sonara</option>
+            <option value="#38bdf8">Celeste</option>
+            <option value="#22c55e">Esmeralda</option>
+            <option value="#a855f7">Violeta</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Bio corta (opcional)</span>
+          <textarea id="regBio" rows="2" placeholder="Cuéntale a la comunidad qué escuchas o creas..."></textarea>
+        </label>
+
+        <div class="error-msg" id="authError"></div>
+        <button type="submit" class="btn btn-primary full-w">Guardar y entrar como este usuario</button>
+      </form>
+
+      <div id="switchUserPanel" style="display:none;">
+        <p class="muted small" style="margin-bottom:10px;">Selecciona un usuario creado anteriormente en este navegador:</p>
+        <div id="savedUsersList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Subir Episodio -->
+  <div class="modal-bg" id="uploadModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="panel-top">
+        <h2>Publicar episodio gratis</h2>
+        <button type="button" class="btn btn-secondary" id="closeUploadModal">Cerrar</button>
+      </div>
+      <p class="muted small" style="margin-bottom:12px;">
+        Selecciona un archivo de audio de tu PC (MP3, WAV, OGG, M4A) para probarlo al instante.
+      </p>
+
+      <form id="uploadForm">
+        <label class="field">
+          <span>Título del episodio</span>
+          <input type="text" id="epTitle" placeholder="Ej. Episodio 1: Nunca bajar los brazos" required />
+        </label>
+
+        <label class="field">
+          <span>Creador o canal</span>
+          <input type="text" id="epCreator" required />
+        </label>
+
+        <label class="field">
+          <span>Categoría</span>
+          <select id="epCategory">
+            <option value="Gaming">Gaming</option>
+            <option value="Charlas">Charlas</option>
+            <option value="Tecnología">Tecnología</option>
+            <option value="Cultura">Cultura</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Descripción</span>
+          <textarea id="epDesc" rows="2" placeholder="Describe este episodio..." required></textarea>
+        </label>
+
+        <label class="field">
+          <span>Archivo de audio</span>
+          <input type="file" id="epFile" accept="audio/*" required />
+        </label>
+
+        <button type="submit" class="btn btn-primary full-w">Publicar en Sonara</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const EPISODES_KEY = "sonara_episodes_v2";
+    const USERS_KEY = "sonara_users_v2";
+    const ACTIVE_USER_KEY = "sonara_active_user_v2";
+
+    function makeToneUrl(freq = 240) {
+      const sampleRate = 8000;
+      const seconds = 5;
+      const numSamples = sampleRate * seconds;
+      const buffer = new ArrayBuffer(44 + numSamples);
+      const view = new DataView(buffer);
+
+      const write = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      write(0, "RIFF");
+      view.setUint32(4, 36 + numSamples, true);
+      write(8, "WAVEfmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate, true);
+      view.setUint16(32, 1, true);
+      view.setUint16(34, 8, true);
+      write(36, "data");
+      view.setUint32(40, numSamples, true);
+
+      for (let i = 0; i < numSamples; i++) {
+        const env = Math.sin((Math.PI * i) / numSamples);
+        const val = 128 + Math.round(28 * env * Math.sin((2 * Math.PI * freq * i) / sampleRate));
+        view.setUint8(44 + i, val);
+      }
+
+      return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+    }
+
+    const defaultUsers = [
+      {
+        handle: "tsunamiv",
+        name: "TsunamiV",
+        role: "Creador y Oyente",
+        color: "#f59e0b",
+        bio: "Creando contenido gamer, charlas con mate y comunidad constante.",
+        plan: "Gratuito"
+      }
+    ];
+
+    const defaultEpisodes = [
+      {
+        id: "ep-1",
+        title: "Seguir creando con poco tiempo y comunidad chica",
+        creator: "TsunamiV",
+        creatorHandle: "tsunamiv",
+        color: "#f59e0b",
+        category: "Gaming",
+        description: "Cómo mantener la constancia en lo que te apasiona aunque los números avancen despacio.",
+        monthlyListeners: 120,
+        followers: 32,
+        isFollowing: false,
+        audioUrl: makeToneUrl(250),
+        comments: [
+          { author: "Oyente", handle: "oyente", text: "Muy buen recordatorio para no tirar la toalla." }
+        ]
+      },
+      {
+        id: "ep-2",
+        title: "Charla de mate y proyectos reales",
+        creator: "Ronda Local",
+        creatorHandle: "rondalocal",
+        color: "#38bdf8",
+        category: "Charlas",
+        description: "Probando ideas simples paso a paso antes de complicarnos con infraestructuras grandes.",
+        monthlyListeners: 74,
+        followers: 19,
+        isFollowing: false,
+        audioUrl: makeToneUrl(310),
+        comments: [
+          { author: "Martín", handle: "martin", text: "Arrancar simple y probarlo en vivo siempre ayuda." }
+        ]
+      }
+    ];
+
+    function loadUsers() {
+      try {
+        const raw = localStorage.getItem(USERS_KEY);
+        if (!raw) return defaultUsers;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : defaultUsers;
+      } catch {
+        return defaultUsers;
+      }
+    }
+
+    function loadEpisodes() {
+      try {
+        const raw = localStorage.getItem(EPISODES_KEY);
+        if (!raw) return defaultEpisodes;
+        const parsed = JSON.parse(raw);
+        return parsed.map((ep, idx) => ({
+          ...ep,
+          audioUrl: makeToneUrl(250 + idx * 55)
+        }));
+      } catch {
+        return defaultEpisodes;
+      }
+    }
+
+    let users = loadUsers();
+    let activeHandle = localStorage.getItem(ACTIVE_USER_KEY) || users[0].handle;
+    let episodes = loadEpisodes();
+    let activeCategory = "Todos";
+    let searchQuery = "";
+    let activeCommentId = episodes[0]?.id || null;
+    const countedPlays = new Set();
+    const speeds = [1, 1.25, 1.5, 2];
+    let speedIdx = 0;
+
+    function getActiveUser() {
+      return users.find(u => u.handle === activeHandle) || users[0];
+    }
+
+    function persistAll() {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      localStorage.setItem(ACTIVE_USER_KEY, activeHandle);
+      const cleanEpisodes = episodes.map(({ audioUrl, ...rest }) => rest);
+      localStorage.setItem(EPISODES_KEY, JSON.stringify(cleanEpisodes));
+    }
+
+    function esc(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function initials(name) {
+      return (name || "SO")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(w => w[0]?.toUpperCase() || "")
+        .join("") || "SO";
+    }
+
+    function normalizeHandle(raw) {
+      return raw.trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9_]/g, "");
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function renderUserUI() {
+      const user = getActiveUser();
+      const badge = initials(user.name);
+
+      const headerAvatar = document.getElementById("headerAvatar");
+      headerAvatar.textContent = badge;
+      headerAvatar.style.background = user.color;
+      document.getElementById("headerUserLabel").textContent = `${user.name} (@${user.handle})`;
+      document.getElementById("userPlanBadge").textContent = user.plan || "Gratuito";
+
+      document.getElementById("sidebarProfileBox").innerHTML = `
+        <div class="profile-row">
+          <div class="ep-avatar" style="width:44px;height:44px;font-size:0.95rem;background:${esc(user.color)};">${esc(badge)}</div>
+          <div>
+            <strong style="display:block;font-size:0.95rem;">${esc(user.name)}</strong>
+            <span class="muted small">@${esc(user.handle)} · ${esc(user.role)}</span>
+          </div>
+        </div>
+        <p class="muted small">${esc(user.bio || "Sin biografía todavía.")}</p>
+      `;
+
+      const commentAuthorInput = document.getElementById("commentAuthor");
+      if (commentAuthorInput && !commentAuthorInput.dataset.manualEdit) {
+        commentAuthorInput.value = user.name;
+      }
+    }
+
+    function renderStats() {
+      document.getElementById("statListeners").textContent = episodes.reduce((a, b) => a + b.monthlyListeners, 0);
+      document.getElementById("statEpisodes").textContent = episodes.length;
+      document.getElementById("statFollowers").textContent = episodes.reduce((a, b) => a + b.followers, 0);
+    }
+
+    function renderEpisodes() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = episodes.filter(ep => {
+        const catOk = activeCategory === "Todos" || ep.category === activeCategory;
+        const qOk = !q || `${ep.title} ${ep.creator} ${ep.description} ${ep.category}`.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      const listEl = document.getElementById("episodesList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="panel"><p class="muted">No hay episodios que coincidan con ese filtro.</p></div>`;
+        renderStats();
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map(ep => {
+          const isCurrent = ep.id === activeCommentId && !audioPlayer.paused;
+          return `
+            <article class="episode-card ${isCurrent ? "playing" : ""}">
+              <div class="ep-avatar" style="background:${esc(ep.color || "#f59e0b")};">${esc(initials(ep.creator))}</div>
+              <div class="ep-body">
+                <div class="ep-meta">
+                  <strong>${esc(ep.creator)}</strong>
+                  <span class="cat-tag">${esc(ep.category)}</span>
+                  <span>${ep.monthlyListeners} oyentes/mes</span>
+                  <span>${ep.followers} seguidores</span>
+                </div>
+                <h3 class="ep-title">${esc(ep.title)}</h3>
+                <p class="ep-desc">${esc(ep.description)}</p>
+                <div class="ep-btns">
+                  <button type="button" class="btn btn-primary" data-act="play" data-id="${ep.id}">Escuchar</button>
+                  <button type="button" class="btn ${ep.isFollowing ? "btn-following" : "btn-secondary"}" data-act="follow" data-id="${ep.id}">
+                    ${ep.isFollowing ? "Siguiendo" : "Seguir"}
+                  </button>
+                  <button type="button" class="btn btn-secondary" data-act="comments" data-id="${ep.id}">
+                    Comunidad (${ep.comments.length})
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      renderStats();
+    }
+
+    function renderComments() {
+      const ep = episodes.find(e => e.id === activeCommentId) || episodes[0];
+      const commentsEl = document.getElementById("commentsList");
+      if (!ep) {
+        commentsEl.innerHTML = `<p class="muted small">Selecciona un episodio para ver comentarios.</p>`;
+        return;
+      }
+
+      activeCommentId = ep.id;
+      document.getElementById("activeCreatorTag").textContent = ep.creator;
+
+      if (!ep.comments.length) {
+        commentsEl.innerHTML = `<p class="muted small">Sé el primero en comentar este episodio.</p>`;
+        return;
+      }
+
+      commentsEl.innerHTML = ep.comments
+        .map(c => `
+          <div class="comment">
+            <div class="comment-head">
+              <strong>${esc(c.author)}</strong>
+              <span class="muted">@${esc(c.handle || "oyente")}</span>
+            </div>
+            <div>${esc(c.text)}</div>
+          </div>
+        `)
+        .join("");
+    }
+
+    const audioPlayer = document.getElementById("audioPlayer");
+    const playBtn = document.getElementById("playBtn");
+    const seekInput = document.getElementById("seekInput");
+
+    function playEpisode(id) {
+      const ep = episodes.find(e => e.id === id);
+      if (!ep) return;
+      activeCommentId = ep.id;
+      audioPlayer.src = ep.audioUrl;
+      audioPlayer.play().catch(() => {});
+      document.getElementById("playerTitle").textContent = ep.title;
+      document.getElementById("playerMeta").textContent = `${ep.creator} · ${ep.category}`;
+      playBtn.textContent = "Pausar";
+
+      const user = getActiveUser();
+      const playKey = `${user.handle}:${ep.id}`;
+      if (!countedPlays.has(playKey)) {
+        countedPlays.add(playKey);
+        ep.monthlyListeners += 1;
+        persistAll();
+      }
+      renderEpisodes();
+      renderComments();
+    }
+
+    document.getElementById("episodesList").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const { act, id } = btn.dataset;
+      const ep = episodes.find(item => item.id === id);
+      if (!ep) return;
+
+      if (act === "play") playEpisode(id);
+      if (act === "follow") {
+        ep.isFollowing = !ep.isFollowing;
+        ep.followers += ep.isFollowing ? 1 : -1;
+        persistAll();
+        renderEpisodes();
+      }
+      if (act === "comments") {
+        activeCommentId = id;
+        renderComments();
+      }
+    });
+
+    document.getElementById("categoryFilters").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      activeCategory = chip.dataset.cat;
+      renderEpisodes();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderEpisodes();
+    });
+
+    document.getElementById("commentAuthor").addEventListener("input", (e) => {
+      e.target.dataset.manualEdit = "true";
+    });
+
+    document.getElementById("commentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ep = episodes.find(item => item.id === activeCommentId);
+      if (!ep) return;
+      const user = getActiveUser();
+      const author = document.getElementById("commentAuthor").value.trim() || user.name;
+      const text = document.getElementById("commentText").value.trim();
+      if (!text) return;
+
+      ep.comments.unshift({ author, handle: user.handle, text });
+      document.getElementById("commentText").value = "";
+      persistAll();
+      renderEpisodes();
+      renderComments();
+    });
+
+    // Reproductor
+    playBtn.addEventListener("click", () => {
+      if (!audioPlayer.src && episodes[0]) return playEpisode(episodes[0].id);
+      if (audioPlayer.paused) {
+        audioPlayer.play().catch(() => {});
+        playBtn.textContent = "Pausar";
+      } else {
+        audioPlayer.pause();
+        playBtn.textContent = "Reproducir";
+      }
+    });
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      audioPlayer.currentTime = Math.max(0, audioPlayer.currentTime - 15);
+    });
+
+    document.getElementById("fwdBtn").addEventListener("click", () => {
+      audioPlayer.currentTime = Math.min(audioPlayer.duration || 0, audioPlayer.currentTime + 15);
+    });
+
+    document.getElementById("speedBtn").addEventListener("click", (e) => {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      audioPlayer.playbackRate = speeds[speedIdx];
+      e.target.textContent = `${speeds[speedIdx]}x`;
+    });
+
+    audioPlayer.addEventListener("timeupdate", () => {
+      if (!audioPlayer.duration) return;
+      seekInput.value = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+      document.getElementById("curTime").textContent = formatTime(audioPlayer.currentTime);
+      document.getElementById("totTime").textContent = formatTime(audioPlayer.duration);
+    });
+
+    seekInput.addEventListener("input", () => {
+      if (!audioPlayer.duration) return;
+      audioPlayer.currentTime = (Number(seekInput.value) / 100) * audioPlayer.duration;
+    });
+
+    audioPlayer.addEventListener("ended", () => {
+      playBtn.textContent = "Reproducir";
+    });
+
+    // Modal de Usuario
+    const authModal = document.getElementById("authModal");
+    const createUserForm = document.getElementById("createUserForm");
+    const switchUserPanel = document.getElementById("switchUserPanel");
+
+    function renderSavedUsers() {
+      const container = document.getElementById("savedUsersList");
+      container.innerHTML = users
+        .map(u => `
+          <button type="button" class="btn btn-secondary" style="justify-content:space-between;" data-switch="${esc(u.handle)}">
+            <span><strong>${esc(u.name)}</strong> <span class="muted small">@${esc(u.handle)}</span></span>
+            <span class="small">${u.handle === activeHandle ? "Activo" : "Usar"}</span>
+          </button>
+        `)
+        .join("");
+    }
+
+    function openAuthModal(tab = "create") {
+      document.getElementById("authError").textContent = "";
+      if (tab === "create") {
+        document.getElementById("tabCreateUser").classList.add("active");
+        document.getElementById("tabSwitchUser").classList.remove("active");
+        createUserForm.style.display = "block";
+        switchUserPanel.style.display = "none";
+      } else {
+        document.getElementById("tabSwitchUser").classList.add("active");
+        document.getElementById("tabCreateUser").classList.remove("active");
+        createUserForm.style.display = "none";
+        switchUserPanel.style.display = "block";
+        renderSavedUsers();
+      }
+      authModal.classList.add("open");
+      authModal.setAttribute("aria-hidden", "false");
+    }
+
+    document.getElementById("openAuthBtn").addEventListener("click", () => openAuthModal("create"));
+    document.getElementById("editProfileBtn").addEventListener("click", () => openAuthModal("create"));
+    document.getElementById("closeAuthModal").addEventListener("click", () => {
+      authModal.classList.remove("open");
+      authModal.setAttribute("aria-hidden", "true");
+    });
+
+    document.getElementById("tabCreateUser").addEventListener("click", () => openAuthModal("create"));
+    document.getElementById("tabSwitchUser").addEventListener("click", () => openAuthModal("switch"));
+
+    createUserForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const handle = normalizeHandle(document.getElementById("regHandle").value);
+      const role = document.getElementById("regRole").value;
+      const color = document.getElementById("regColor").value;
+      const bio = document.getElementById("regBio").value.trim();
+
+      if (!name || handle.length < 2) {
+        document.getElementById("authError").textContent = "Escribe un nombre y un @usuario válido (mínimo 2 letras o números).";
+        return;
+      }
+
+      const existingIdx = users.findIndex(u => u.handle === handle);
+      const userObj = { handle, name, role, color, bio, plan: "Gratuito" };
+      if (existingIdx >= 0) {
+        users[existingIdx] = userObj;
+      } else {
+        users.unshift(userObj);
+      }
+      activeHandle = handle;
+      delete document.getElementById("commentAuthor").dataset.manualEdit;
+      persistAll();
+      renderUserUI();
+      authModal.classList.remove("open");
+      authModal.setAttribute("aria-hidden", "true");
+      createUserForm.reset();
+    });
+
+    document.getElementById("savedUsersList").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-switch]");
+      if (!btn) return;
+      activeHandle = btn.dataset.switch;
+      delete document.getElementById("commentAuthor").dataset.manualEdit;
+      persistAll();
+      renderUserUI();
+      authModal.classList.remove("open");
+      authModal.setAttribute("aria-hidden", "true");
+    });
+
+    // Modal Subir Episodio
+    const uploadModal = document.getElementById("uploadModal");
+    document.getElementById("openUploadBtn").addEventListener("click", () => {
+      const user = getActiveUser();
+      document.getElementById("epCreator").value = user.name;
+      uploadModal.classList.add("open");
+      uploadModal.setAttribute("aria-hidden", "false");
+    });
+
+    document.getElementById("closeUploadModal").addEventListener("click", () => {
+      uploadModal.classList.remove("open");
+      uploadModal.setAttribute("aria-hidden", "true");
+    });
+
+    document.getElementById("plansBtn").addEventListener("click", () => {
+      alert("Más adelante aquí podrás habilitar planes con beneficios para oyentes o creadores.");
+    });
+
+    document.getElementById("uploadForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const file = document.getElementById("epFile").files[0];
+      if (!file) return;
+      const user = getActiveUser();
+
+      const newEpisode = {
+        id: `ep-${Date.now()}`,
+        title: document.getElementById("epTitle").value.trim(),
+        creator: document.getElementById("epCreator").value.trim() || user.name,
+        creatorHandle: user.handle,
+        color: user.color,
+        category: document.getElementById("epCategory").value,
+        description: document.getElementById("epDesc").value.trim(),
+        monthlyListeners: 1,
+        followers: 1,
+        isFollowing: true,
+        audioUrl: URL.createObjectURL(file),
+        comments: []
+      };
+
+      episodes.unshift(newEpisode);
+      persistAll();
+      e.target.reset();
+      uploadModal.classList.remove("open");
+      uploadModal.setAttribute("aria-hidden", "true");
+      renderEpisodes();
+      playEpisode(newEpisode.id);
+    });
+
+    renderUserUI();
+    renderEpisodes();
+    renderComments();
+  </script>
+</body>
+</html>
